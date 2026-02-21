@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tutrly – Find Trusted Tutors Near You</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================
+       CSS VARIABLES & GLOBAL STYLES
+    ========================================== */
+    :root {
+      --green: #1a4a2e;
+      --green-mid: #2d6a4f;
+      --green-light: #52b788;
+      --beige: #f5f0e8;
+      --beige-dark: #e8e0cc;
+      --cream: #faf8f3;
+      --text-dark: #1a1a1a;
+      --text-mid: #4a4a4a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+    /* ==========================================
+       SCREEN SYSTEM – only active screen visible
+    ========================================== */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    /* ==========================================
+       NAVBAR
+    ========================================== */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(250,248,243,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--beige-dark);
+      padding: 0 1.5rem;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .navbar-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 900;
+      color: var(--green);
+      letter-spacing: -0.5px;
+    }
+    .navbar-logo span { color: var(--green-light); }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links a {
+      color: var(--text-mid); font-size: 0.9rem; font-weight: 500;
+      text-decoration: none; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-cta {
+      background: var(--green);
+      color: white !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.85rem !important;
+    }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 24px; height: 2px; background: var(--green); border-radius: 2px; }
+    .mobile-menu {
+      display: none; position: fixed; top: 64px; left: 0; right: 0;
+      background: var(--cream); border-bottom: 1px solid var(--beige-dark);
+      padding: 1rem 1.5rem; z-index: 99; flex-direction: column; gap: 1rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      color: var(--text-mid); font-weight: 500; text-decoration: none;
+      padding: 0.5rem 0; border-bottom: 1px solid var(--beige-dark);
+    }
+
+    /* ==========================================
+       LANDING SCREEN (Screen 1)
+    ========================================== */
+    #screen-landing {
+      background: var(--cream);
+      position: relative; overflow: hidden;
+    }
+    .landing-bg-shape {
+      position: absolute; top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(82,183,136,0.12) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .landing-content {
+      padding-top: 64px; /* navbar height */
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .landing-inner {
+      max-width: 680px; width: 100%; padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .landing-badge {
+      display: inline-block;
+      background: rgba(82,183,136,0.15);
+      color: var(--green-mid);
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.35rem 1rem; border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+    .landing-headline {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      line-height: 1.15; color: var(--green);
+      margin-bottom: 1rem;
+    }
+    .landing-headline em { color: var(--green-light); font-style: normal; }
+    .landing-sub {
+      color: var(--text-mid); font-size: 1.1rem; line-height: 1.7;
+      margin-bottom: 2.5rem; font-weight: 300;
+    }
+    .location-box {
+      background: white;
+      border: 1.5px solid var(--beige-dark);
+      border-radius: 16px; padding: 1.5rem;
+      box-shadow: 0 8px 40px rgba(26,74,46,0.08);
+      margin-bottom: 2rem;
+    }
+    .location-input-wrap {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: var(--beige);
+      border: 1.5px solid var(--beige-dark);
+      border-radius: 12px; padding: 0.85rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .location-input-wrap input {
+      flex: 1; background: transparent; border: none; outline: none;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem;
+      color: var(--text-dark);
+    }
+    .location-input-wrap input::placeholder { color: #aaa; }
+    .btn-find {
+      width: 100%;
+      background: var(--green);
+      color: white; border: none; border-radius: 12px;
+      padding: 1rem; font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-find:hover { background: var(--green-mid); transform: translateY(-1px); }
+    .landing-stats {
+      display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--green); font-weight: 700; }
+    .stat-label { font-size: 0.8rem; color: var(--text-mid); font-weight: 400; }
+
+    /* ==========================================
+       TUTOR LISTING SCREEN (Screen 2)
+    ========================================== */
+    #screen-listing { background: var(--beige); }
+    .listing-header {
+      position: sticky; top: 64px; z-index: 50;
+      background: white;
+      border-bottom: 1px solid var(--beige-dark);
+      padding: 1rem 1.5rem;
+    }
+    .listing-location-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .location-editable {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: var(--beige); border-radius: 8px;
+      padding: 0.5rem 1rem; flex: 1; cursor: pointer;
+      border: 1.5px solid var(--beige-dark);
+    }
+    .filter-btn {
+      background: var(--green); color: white; border: none;
+      border-radius: 8px; padding: 0.5rem 1.1rem;
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
+      white-space: nowrap;
+    }
+    .filter-chips {
+      display: flex; gap: 0.5rem; margin-top: 0.75rem;
+      overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; padding: 0.3rem 0.9rem;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+      border: 1.5px solid var(--beige-dark);
+      background: white; color: var(--text-mid);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .chip.active { background: var(--green); color: white; border-color: var(--green); }
+    .listing-body { padding: 1.5rem; max-width: 720px; margin: 0 auto; }
+    .listing-count { font-size: 0.85rem; color: var(--text-mid); margin-bottom: 1rem; }
+
+    /* Tutor Card */
+    .tutor-card {
+      background: white; border-radius: 16px; padding: 1.25rem;
+      margin-bottom: 1rem; border: 1px solid var(--beige-dark);
+      box-shadow: 0 2px 12px rgba(26,74,46,0.05);
+      transition: box-shadow 0.2s, transform 0.15s;
+      cursor: pointer;
+    }
+    .tutor-card:hover { box-shadow: 0 8px 32px rgba(26,74,46,0.12); transform: translateY(-2px); }
+    .tutor-card-top { display: flex; gap: 1rem; align-items: flex-start; }
+    .tutor-avatar {
+      width: 60px; height: 60px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-light), var(--green));
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .tutor-info { flex: 1; }
+    .tutor-name { font-weight: 700; font-size: 1rem; color: var(--text-dark); }
+    .tutor-qual { font-size: 0.82rem; color: var(--text-mid); margin-top: 2px; }
+    .tutor-subjects { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+    .subject-tag {
+      font-size: 0.75rem; background: rgba(82,183,136,0.12);
+      color: var(--green-mid); border-radius: 6px; padding: 0.2rem 0.6rem;
+      font-weight: 600;
+    }
+    .tutor-meta {
+      display: flex; align-items: center; gap: 1rem; margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .meta-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; color: var(--text-mid); }
+    .rating-stars { color: #f59e0b; }
+    .tutor-card-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 1rem; padding-top: 1rem;
+      border-top: 1px solid var(--beige);
+    }
+    .price-range { font-weight: 700; color: var(--green); font-size: 0.95rem; }
+    .price-label { font-size: 0.75rem; color: var(--text-mid); font-weight: 400; }
+    .btn-view-profile {
+      background: var(--green); color: white; border: none;
+      border-radius: 8px; padding: 0.5rem 1.1rem;
+      font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-view-profile:hover { background: var(--green-mid); }
+
+    /* Filter Drawer */
+    .filter-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+    }
+    .filter-overlay.open { display: block; }
+    .filter-drawer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: white; border-radius: 20px 20px 0 0;
+      padding: 1.5rem; z-index: 201;
+      transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.32,0.72,0,1);
+      max-height: 85vh; overflow-y: auto;
+    }
+    .filter-drawer.open { transform: translateY(0); }
+    .drawer-handle {
+      width: 40px; height: 4px; background: var(--beige-dark);
+      border-radius: 999px; margin: 0 auto 1.5rem;
+    }
+    .filter-section-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--text-dark); }
+    .filter-options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .filter-option {
+      padding: 0.4rem 0.9rem; border-radius: 8px; border: 1.5px solid var(--beige-dark);
+      font-size: 0.85rem; cursor: pointer; transition: all 0.2s; background: white;
+    }
+    .filter-option.selected { background: var(--green); color: white; border-color: var(--green); }
+    .budget-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-mid); margin-bottom: 0.4rem; }
+    .budget-slider { width: 100%; accent-color: var(--green); margin-bottom: 1.5rem; }
+    .btn-apply-filter {
+      width: 100%; padding: 1rem; background: var(--green); color: white;
+      border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* ==========================================
+       TUTOR PROFILE SCREEN (Screen 3)
+    ========================================== */
+    #screen-profile { background: var(--cream); }
+    .profile-hero {
+      background: linear-gradient(160deg, var(--green) 0%, var(--green-mid) 100%);
+      padding: 5rem 1.5rem 2rem;
+      color: white; text-align: center; position: relative;
+    }
+    .profile-back {
+      position: absolute; top: 1rem; left: 1rem;
+      background: rgba(255,255,255,0.15); border: none;
+      border-radius: 8px; padding: 0.4rem 0.8rem;
+      color: white; cursor: pointer; font-size: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      display: flex; align-items: center; gap: 0.3rem;
+    }
+    .profile-avatar-large {
+      width: 90px; height: 90px; border-radius: 20px;
+      background: rgba(255,255,255,0.2); border: 3px solid rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700;
+      margin: 0 auto 1rem;
+    }
+    .profile-name { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .profile-tagline { opacity: 0.85; font-size: 0.9rem; font-weight: 300; }
+    .profile-quick-stats {
+      display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .pqs { text-align: center; }
+    .pqs-val { font-size: 1.4rem; font-weight: 700; }
+    .pqs-label { font-size: 0.75rem; opacity: 0.75; }
+    .profile-body { max-width: 680px; margin: 0 auto; padding: 0 1.5rem 2rem; }
+    .profile-tabs {
+      display: flex; gap: 0; margin-top: 1.5rem; margin-bottom: 1.5rem;
+      background: var(--beige); border-radius: 12px; padding: 4px;
+    }
+    .tab-btn {
+      flex: 1; padding: 0.6rem; text-align: center;
+      font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600;
+      border: none; background: transparent; cursor: pointer;
+      border-radius: 8px; color: var(--text-mid); transition: all 0.2s;
+    }
+    .tab-btn.active { background: white; color: var(--green); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .info-card {
+      background: white; border-radius: 14px; padding: 1.25rem;
+      border: 1px solid var(--beige-dark); margin-bottom: 1rem;
+    }
+    .info-card-title { font-size: 0.8rem; font-weight: 700; color: var(--text-mid); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.75rem; }
+    .review-item { padding: 0.75rem 0; border-bottom: 1px solid var(--beige); }
+    .review-item:last-child { border-bottom: none; }
+    .reviewer-name { font-weight: 600; font-size: 0.9rem; }
+    .review-text { font-size: 0.85rem; color: var(--text-mid); margin-top: 0.3rem; line-height: 1.6; }
+    .schedule-grid {
+      display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;
+    }
+    .day-label { font-weight: 600; font-size: 0.85rem; color: var(--green); }
+    .time-slot {
+      font-size: 0.82rem; color: var(--text-mid);
+      background: var(--beige); border-radius: 6px; padding: 0.25rem 0.75rem; display: inline-block;
+    }
+    .btn-book-demo {
+      width: 100%; padding: 1.1rem; background: var(--green); color: white;
+      border: none; border-radius: 14px; font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 1.5rem;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-book-demo:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+    /* ==========================================
+       DEMO BOOKING SCREEN (Screen 4)
+    ========================================== */
+    #screen-booking { background: var(--cream); }
+    .booking-content {
+      padding-top: 80px; max-width: 520px; margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem; padding-bottom: 3rem;
+    }
+    .booking-title { font-size: 2rem; color: var(--green); margin-bottom: 0.5rem; }
+    .booking-sub { color: var(--text-mid); font-size: 0.95rem; margin-bottom: 2rem; }
+    .form-section-label { font-weight: 700; font-size: 0.85rem; color: var(--text-dark); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .toggle-row { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+    .toggle-option {
+      flex: 1; padding: 1rem; border: 1.5px solid var(--beige-dark);
+      border-radius: 12px; text-align: center; cursor: pointer;
+      background: white; transition: all 0.2s; font-weight: 600;
+    }
+    .toggle-option.selected { border-color: var(--green); background: rgba(26,74,46,0.05); color: var(--green); }
+    .toggle-option .icon { font-size: 1.5rem; display: block; margin-bottom: 0.3rem; }
+    .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1.5rem; }
+    .time-option {
+      padding: 0.6rem; border: 1.5px solid var(--beige-dark);
+      border-radius: 8px; text-align: center; cursor: pointer;
+      font-size: 0.82rem; font-weight: 600; background: white; transition: all 0.2s;
+    }
+    .time-option.selected { border-color: var(--green); background: var(--green); color: white; }
+    .form-textarea {
+      width: 100%; padding: 0.85rem 1rem; border: 1.5px solid var(--beige-dark);
+      border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      resize: vertical; min-height: 100px; background: white; color: var(--text-dark);
+      outline: none; margin-bottom: 1.5rem; transition: border-color 0.2s;
+    }
+    .form-textarea:focus { border-color: var(--green); }
+    .form-input {
+      width: 100%; padding: 0.85rem 1rem; border: 1.5px solid var(--beige-dark);
+      border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      background: white; color: var(--text-dark); outline: none; margin-bottom: 1rem;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus { border-color: var(--green); }
+    .btn-confirm {
+      width: 100%; padding: 1.1rem; background: var(--green); color: white;
+      border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-confirm:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+    /* ==========================================
+       FEEDBACK SCREEN (Screen 5)
+    ========================================== */
+    #screen-feedback { background: var(--cream); }
+    .feedback-content {
+      padding-top: 80px; max-width: 480px; margin: 0 auto;
+      padding-left: 1.5rem; padding-right: 1.5rem; text-align: center;
+      padding-bottom: 3rem;
+    }
+    .feedback-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .feedback-title { font-size: 2rem; color: var(--green); margin-bottom: 0.5rem; }
+    .feedback-sub { color: var(--text-mid); font-size: 0.95rem; margin-bottom: 2rem; }
+    .star-rating { display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 2rem; }
+    .star-btn {
+      font-size: 2.5rem; cursor: pointer; transition: transform 0.15s;
+      filter: grayscale(1) opacity(0.4);
+    }
+    .star-btn.lit { filter: none; }
+    .star-btn:hover { transform: scale(1.15); }
+    .feedback-options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .feedback-option {
+      padding: 1rem 1.5rem; border: 1.5px solid var(--beige-dark);
+      border-radius: 12px; background: white; cursor: pointer;
+      font-weight: 600; font-size: 0.95rem; transition: all 0.2s;
+    }
+    .feedback-option:hover { border-color: var(--green); color: var(--green); }
+
+    /* ==========================================
+       DASHBOARD SCREEN (Screen 6)
+    ========================================== */
+    #screen-dashboard { background: var(--beige); }
+    .dashboard-header {
+      background: linear-gradient(135deg, var(--green), var(--green-mid));
+      padding: 5rem 1.5rem 2rem; color: white;
+    }
+    .dashboard-welcome { font-size: 0.9rem; opacity: 0.8; margin-bottom: 0.3rem; }
+    .dashboard-name { font-size: 1.8rem; font-weight: 700; }
+    .dashboard-body { max-width: 680px; margin: 0 auto; padding: 1.5rem; }
+    .dash-card {
+      background: white; border-radius: 14px; padding: 1.25rem;
+      border: 1px solid var(--beige-dark); margin-bottom: 1rem;
+    }
+    .dash-card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem;
+    }
+    .dash-card-title { font-weight: 700; font-size: 1rem; color: var(--text-dark); }
+    .dash-badge {
+      font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.65rem;
+      border-radius: 999px; background: rgba(82,183,136,0.15); color: var(--green-mid);
+    }
+    .schedule-item {
+      display: flex; gap: 1rem; align-items: center;
+      padding: 0.75rem 0; border-bottom: 1px solid var(--beige);
+    }
+    .schedule-item:last-child { border-bottom: none; }
+    .schedule-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--green-light); flex-shrink: 0;
+    }
+    .progress-bar-wrap { background: var(--beige); border-radius: 999px; height: 8px; margin-top: 0.5rem; }
+    .progress-bar { height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--green-light), var(--green)); }
+    .btn-replace {
+      width: 100%; padding: 0.85rem; border: 1.5px solid #ef4444;
+      border-radius: 10px; background: transparent; color: #ef4444;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; margin-top: 0.75rem;
+    }
+    .btn-replace:hover { background: #fef2f2; }
+
+    /* ==========================================
+       CONTACT SECTION (inside online screen)
+    ========================================== */
+    #screen-online { background: var(--cream); }
+    .online-content { padding-top: 80px; max-width: 900px; margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem; padding-bottom: 4rem; }
+    .online-hero { text-align: center; padding: 3rem 0 2rem; }
+    .online-hero h2 { font-size: clamp(2rem, 5vw, 3rem); color: var(--green); margin-bottom: 1rem; }
+    .online-hero p { color: var(--text-mid); font-size: 1.05rem; max-width: 560px; margin: 0 auto; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin: 3rem 0; }
+    .feature-card {
+      background: white; border-radius: 16px; padding: 1.75rem;
+      border: 1px solid var(--beige-dark); text-align: center;
+      transition: box-shadow 0.2s, transform 0.15s;
+    }
+    .feature-card:hover { box-shadow: 0 8px 32px rgba(26,74,46,0.1); transform: translateY(-3px); }
+    .feature-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .feature-card h3 { font-size: 1.1rem; color: var(--text-dark); margin-bottom: 0.5rem; }
+    .feature-card p { font-size: 0.9rem; color: var(--text-mid); line-height: 1.6; }
+
+    /* Contact Form */
+    .contact-section { background: white; border-radius: 20px; padding: 2rem; border: 1px solid var(--beige-dark); max-width: 600px; margin: 0 auto; }
+    .contact-title { font-size: 1.8rem; color: var(--green); text-align: center; margin-bottom: 0.5rem; }
+    .contact-sub { text-align: center; color: var(--text-mid); font-size: 0.9rem; margin-bottom: 2rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 0.4rem; }
+    .success-msg {
+      display: none; background: rgba(82,183,136,0.15); border: 1px solid var(--green-light);
+      border-radius: 10px; padding: 1rem 1.25rem; color: var(--green-mid);
+      font-weight: 600; text-align: center; margin-top: 1rem;
+    }
+
+    /* About Section */
+    .about-section { padding: 3rem 0; }
+    .about-section h2 { font-size: 2rem; color: var(--green); margin-bottom: 1rem; }
+    .about-section p { color: var(--text-mid); line-height: 1.8; font-size: 0.95rem; }
+
+    /* ==========================================
+       RESPONSIVE
+    ========================================== */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .time-grid { grid-template-columns: repeat(2, 1fr); }
+      .profile-quick-stats { gap: 1rem; }
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeup { animation: fadeUp 0.5s ease both; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       NAVBAR (persistent across screens)
+  ========================================== -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-logo">Tut<span>rly</span></div>
+    <div class="nav-links">
+      <a href="#" onclick="showScreen('landing')">Home</a>
+      <a href="#" onclick="showScreen('online')">Online</a>
+      <a href="#" onclick="scrollToAbout()">About</a>
+      <a href="#" onclick="scrollToContact()">Contact</a>
+      <a href="#" class="nav-cta" onclick="showScreen('landing')">Find a Tutor</a>
+    </div>
+    <div class="hamburger" onclick="toggleMobileMenu()" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#" onclick="showScreen('landing'); closeMobileMenu()">Home</a>
+    <a href="#" onclick="showScreen('online'); closeMobileMenu()">Online</a>
+    <a href="#" onclick="scrollToAbout(); closeMobileMenu()">About</a>
+    <a href="#" onclick="scrollToContact(); closeMobileMenu()">Contact</a>
+    <a href="#" onclick="showScreen('landing'); closeMobileMenu()" style="color: var(--green);">Find a Tutor →</a>
+  </div>
+
+  <!-- ==========================================
+       SCREEN 1: LANDING
+  ========================================== -->
+  <div id="screen-landing" class="screen active">
+    <div class="landing-bg-shape"></div>
+    <div class="landing-content">
+      <div class="landing-inner">
+        <div class="landing-badge animate-fadeup">🎓 Trusted by 10,000+ families</div>
+        <h1 class="landing-headline animate-fadeup delay-1">
+          Find <em>trusted</em> tutors near you
+        </h1>
+        <p class="landing-sub animate-fadeup delay-2">
+          Hyperlocal, vetted tutors for every subject and class.<br>
+          Get started in minutes — no commitment required.
+        </p>
+
+        <div class="location-box animate-fadeup delay-3">
+          <div class="location-input-wrap">
+            <span>📍</span>
+            <input type="text" id="locationInput" placeholder="Enter your area or pin code…" />
+          </div>
+          <button class="btn-find" onclick="findTutors()">Find Tutors</button>
+        </div>
+
+        <div class="landing-stats animate-fadeup delay-3">
+          <div class="stat">
+            <div class="stat-num">2,400+</div>
+            <div class="stat-label">Verified Tutors</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">98%</div>
+            <div class="stat-label">Satisfaction Rate</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">48hrs</div>
+            <div class="stat-label">Avg. Match Time</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN 2: TUTOR LISTING
+  ========================================== -->
+  <div id="screen-listing" class="screen">
+    <!-- Sticky header inside listing -->
+    <div style="height:64px;"></div>
+    <div class="listing-header">
+      <div class="listing-location-bar">
+        <div class="location-editable" onclick="showScreen('landing')">
+          <span>📍</span>
+          <span id="displayLocation" style="font-size:0.9rem; font-weight:600; color:var(--text-dark);">Koramangala, Bengaluru</span>
+          <span style="margin-left:auto; font-size:0.75rem; color:var(--text-mid);">✏️</span>
+        </div>
+        <button class="filter-btn" onclick="openFilter()">⚙️ Filters</button>
+      </div>
+      <div class="filter-chips">
+        <span class="chip active" onclick="toggleChip(this)">All</span>
+        <span class="chip" onclick="toggleChip(this)">Maths</span>
+        <span class="chip" onclick="toggleChip(this)">Science</span>
+        <span class="chip" onclick="toggleChip(this)">English</span>
+        <span class="chip" onclick="toggleChip(this)">Online</span>
+        <span class="chip" onclick="toggleChip(this)">Home Visit</span>
+        <span class="chip" onclick="toggleChip(this)">Class 10</span>
+        <span class="chip" onclick="toggleChip(this)">Class 12</span>
+      </div>
+    </div>
+
+    <div class="listing-body">
+      <p class="listing-count" id="listingCount">Showing 6 tutors near you</p>
+      <div id="tutorCards"></div>
+    </div>
+
+    <!-- Filter Drawer -->
+    <div class="filter-overlay" id="filterOverlay" onclick="closeFilter()"></div>
+    <div class="filter-drawer" id="filterDrawer">
+      <div class="drawer-handle"></div>
+      <h3 style="font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--green); margin-bottom:1.5rem;">Filter Tutors</h3>
+
+      <div class="filter-section-title">Subject</div>
+      <div class="filter-options">
+        <div class="filter-option" onclick="toggleFilter(this)">Maths</div>
+        <div class="filter-option selected" onclick="toggleFilter(this)">Science</div>
+        <div class="filter-option" onclick="toggleFilter(this)">English</div>
+        <div class="filter-option" onclick="toggleFilter(this)">Physics</div>
+        <div class="filter-option" onclick="toggleFilter(this)">Chemistry</div>
+        <div class="filter-option" onclick="toggleFilter(this)">Biology</div>
+        <div class="filter-option" onclick="toggleFilter(this)">History</div>
+      </div>
+
+      <div class="filter-section-title">Class / Board</div>
+      <div class="filter-options">
+        <div class="filter-option" onclick="toggleFilter(this)">Class 8</div>
+        <div class="filter-option" onclick="toggleFilter(this)">Class 9</div>
+        <div class="filter-option selected" onclick="toggleFilter(this)">Class 10</div>
+        <div class="filter-option" onclick="toggleFilter(this)">Class 11</div>
+        <div class="filter-option" onclick="toggleFilter(this)">Class 12</div>
+        <div class="filter-option" onclick="toggleFilter(this)">CBSE</div>
+        <div class="filter-option" onclick="toggleFilter(this)">ICSE</div>
+        <div class="filter-option" onclick="toggleFilter(this)">State</div>
+      </div>
+
+      <div class="filter-section-title">Mode</div>
+      <div class="filter-options">
+        <div class="filter-option selected" onclick="toggleFilter(this)">🏠 Home Visit</div>
+        <div class="filter-option" onclick="toggleFilter(this)">💻 Online</div>
+      </div>
+
+      <div class="filter-section-title">Budget (₹/month)</div>
+      <div class="budget-row">
+        <span>₹500</span><span id="budgetVal">₹3000</span><span>₹8000</span>
+      </div>
+      <input type="range" class="budget-slider" min="500" max="8000" value="3000" step="100"
+        oninput="document.getElementById('budgetVal').textContent='₹'+this.value">
+
+      <div class="filter-section-title">Availability</div>
+      <div class="filter-options">
+        <div class="filter-option" onclick="toggleFilter(this)">Weekdays</div>
+        <div class="filter-option selected" onclick="toggleFilter(this)">Weekends</div>
+        <div class="filter-option" onclick="toggleFilter(this)">Morning</div>
+        <div class="filter-option" onclick="toggleFilter(this)">Evening</div>
+      </div>
+
+      <button class="btn-apply-filter" onclick="closeFilter()">Apply Filters</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN 3: TUTOR PROFILE
+  ========================================== -->
+  <div id="screen-profile" class="screen">
+    <div style="height:64px;"></div>
+    <div class="profile-hero">
+      <button class="profile-back" onclick="showScreen('listing')">← Back</button>
+      <div class="profile-avatar-large" id="profileAvatar">A</div>
+      <div class="profile-name" id="profileName">Ananya Sharma</div>
+      <div class="profile-tagline" id="profileTagline">Mathematics & Physics · 7 years exp.</div>
+      <div class="profile-quick-stats">
+        <div class="pqs"><div class="pqs-val">4.9 ⭐</div><div class="pqs-label">Rating</div></div>
+        <div class="pqs"><div class="pqs-val">1.2 km</div><div class="pqs-label">Away</div></div>
+        <div class="pqs"><div class="pqs-val">87</div><div class="pqs-label">Students</div></div>
+        <div class="pqs"><div class="pqs-val">₹1,800</div><div class="pqs-label">/month</div></div>
+      </div>
+    </div>
+
+    <div class="profile-body">
+      <div class="profile-tabs">
+        <button class="tab-btn active" onclick="switchTab(this,'tab-about')">📘 About</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-reviews')">📊 Reviews</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-schedule')">📅 Availability</button>
+      </div>
+
+      <!-- About Tab -->
+      <div class="tab-panel active" id="tab-about">
+        <div class="info-card">
+          <div class="info-card-title">Teaching Approach</div>
+          <p style="font-size:0.9rem; color:var(--text-mid); line-height:1.7;" id="profileApproach">
+            I focus on building conceptual clarity before problem-solving. Each session starts with a quick recap, followed by targeted practice and real-world applications that make abstract topics tangible.
+          </p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Boards Covered</div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+            <span class="subject-tag">CBSE</span>
+            <span class="subject-tag">ICSE</span>
+            <span class="subject-tag">Karnataka State</span>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Languages Spoken</div>
+          <div style="display:flex; gap:0.5rem;">
+            <span class="subject-tag">English</span>
+            <span class="subject-tag">Hindi</span>
+            <span class="subject-tag">Kannada</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews Tab -->
+      <div class="tab-panel" id="tab-reviews">
+        <div class="info-card">
+          <div class="info-card-title">Parent & Student Feedback</div>
+          <div class="review-item">
+            <div class="reviewer-name">Priya R. (Parent)</div>
+            <div style="color:#f59e0b; margin:3px 0;">⭐⭐⭐⭐⭐</div>
+            <div class="review-text">My daughter went from 62% to 91% in Maths. Ananya ma'am is patient, explains every concept clearly, and always follows up after class.</div>
+          </div>
+          <div class="review-item">
+            <div class="reviewer-name">Karthik S. (Student, Class 12)</div>
+            <div style="color:#f59e0b; margin:3px 0;">⭐⭐⭐⭐⭐</div>
+            <div class="review-text">Best tutor I've had. She makes Physics enjoyable. I finally understand why the formulas work, not just how to apply them.</div>
+          </div>
+          <div class="review-item">
+            <div class="reviewer-name">Meena T. (Parent)</div>
+            <div style="color:#f59e0b; margin:3px 0;">⭐⭐⭐⭐</div>
+            <div class="review-text">Very professional. Always on time. My son looks forward to his classes, which says a lot about the learning environment she creates.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule Tab -->
+      <div class="tab-panel" id="tab-schedule">
+        <div class="info-card">
+          <div class="info-card-title">Weekly Schedule</div>
+          <div class="schedule-grid">
+            <div class="day-label">Mon</div><span class="time-slot">4:00 PM – 7:00 PM</span>
+            <div class="day-label">Tue</div><span class="time-slot">4:00 PM – 7:00 PM</span>
+            <div class="day-label">Wed</div><span class="time-slot" style="background:#f3f4f6; color:#aaa;">Unavailable</span>
+            <div class="day-label">Thu</div><span class="time-slot">4:00 PM – 7:00 PM</span>
+            <div class="day-label">Sat</div><span class="time-slot">9:00 AM – 1:00 PM</span>
+            <div class="day-label">Sun</div><span class="time-slot">9:00 AM – 12:00 PM</span>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Mode</div>
+          <div style="display:flex; gap:0.5rem;">
+            <span class="subject-tag">🏠 Home Visit</span>
+            <span class="subject-tag">💻 Online</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-book-demo" onclick="showScreen('booking')">Book a Free Demo →</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN 4: DEMO BOOKING
+  ========================================== -->
+  <div id="screen-booking" class="screen">
+    <div class="booking-content">
+      <button onclick="showScreen('profile')" style="background:none; border:none; color:var(--text-mid); cursor:pointer; font-size:0.9rem; margin-bottom:1.5rem; font-family:'DM Sans',sans-serif;">← Back to Profile</button>
+      <h2 class="booking-title">Book a Free Demo</h2>
+      <p class="booking-sub">No payment required. Just pick a time and we'll set it up.</p>
+
+      <div class="form-section-label">Preferred Mode</div>
+      <div class="toggle-row">
+        <div class="toggle-option selected" onclick="selectToggle(this, 'mode')">
+          <span class="icon">🏠</span>Home Visit
+        </div>
+        <div class="toggle-option" onclick="selectToggle(this, 'mode')">
+          <span class="icon">💻</span>Online
+        </div>
+      </div>
+
+      <div class="form-section-label">Preferred Time Slot</div>
+      <div class="time-grid" id="timeGrid">
+        <div class="time-option" onclick="selectTime(this)">Mon 4 PM</div>
+        <div class="time-option" onclick="selectTime(this)">Mon 6 PM</div>
+        <div class="time-option selected" onclick="selectTime(this)">Tue 4 PM</div>
+        <div class="time-option" onclick="selectTime(this)">Tue 6 PM</div>
+        <div class="time-option" onclick="selectTime(this)">Sat 10 AM</div>
+        <div class="time-option" onclick="selectTime(this)">Sun 10 AM</div>
+      </div>
+
+      <div class="form-section-label">Your Name</div>
+      <input class="form-input" type="text" placeholder="Enter your full name" />
+
+      <div class="form-section-label">Phone Number</div>
+      <input class="form-input" type="tel" placeholder="+91 98765 43210" />
+
+      <div class="form-section-label">Anything we should know? <span style="font-weight:400; text-transform:none; font-size:0.8rem;">(optional)</span></div>
+      <textarea class="form-textarea" placeholder="e.g. My child is weak in algebra, preparing for board exams…"></textarea>
+
+      <button class="btn-confirm" onclick="confirmBooking()">Confirm Demo Class 🎉</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN 5: POST-DEMO FEEDBACK
+  ========================================== -->
+  <div id="screen-feedback" class="screen">
+    <div class="feedback-content">
+      <div class="feedback-icon">🎓</div>
+      <h2 class="feedback-title">How was your demo?</h2>
+      <p class="feedback-sub">Your feedback helps families like yours find great tutors.</p>
+
+      <div class="star-rating" id="starRating">
+        <span class="star-btn" onclick="rateStar(1)">⭐</span>
+        <span class="star-btn" onclick="rateStar(2)">⭐</span>
+        <span class="star-btn" onclick="rateStar(3)">⭐</span>
+        <span class="star-btn" onclick="rateStar(4)">⭐</span>
+        <span class="star-btn" onclick="rateStar(5)">⭐</span>
+      </div>
+
+      <div class="feedback-options">
+        <div class="feedback-option" onclick="showScreen('dashboard')">
+          ✅ Continue with this tutor
+        </div>
+        <div class="feedback-option" onclick="showScreen('listing')">
+          🔄 Try another tutor
+        </div>
+      </div>
+
+      <p style="margin-top:2rem; font-size:0.8rem; color:var(--text-mid);">
+        Need help? <a href="#" onclick="showScreen('online')" style="color:var(--green); font-weight:600;">Contact support</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN 6: LEARNING DASHBOARD
+  ========================================== -->
+  <div id="screen-dashboard" class="screen">
+    <div style="height:64px;"></div>
+    <div class="dashboard-header">
+      <div class="dashboard-welcome">Welcome back,</div>
+      <div class="dashboard-name">Rahul's Dashboard 👋</div>
+    </div>
+
+    <div class="dashboard-body">
+      <!-- Tutor Info Card -->
+      <div class="dash-card" style="margin-top:1.5rem;">
+        <div class="dash-card-header">
+          <div class="dash-card-title">Your Tutor</div>
+          <span class="dash-badge">Active</span>
+        </div>
+        <div style="display:flex; gap:1rem; align-items:center;">
+          <div class="tutor-avatar" style="width:56px; height:56px; font-size:1.3rem;">A</div>
+          <div>
+            <div style="font-weight:700;">Ananya Sharma</div>
+            <div style="font-size:0.82rem; color:var(--text-mid);">Maths & Physics</div>
+            <a href="tel:+919876543210" style="font-size:0.82rem; color:var(--green); font-weight:600; text-decoration:none;">📞 +91 98765 43210</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule Card -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <div class="dash-card-title">Class Schedule</div>
+          <span class="dash-badge">This week</span>
+        </div>
+        <div class="schedule-item">
+          <div class="schedule-dot"></div>
+          <div>
+            <div style="font-weight:600; font-size:0.9rem;">Monday, 4:00 PM</div>
+            <div style="font-size:0.8rem; color:var(--text-mid);">Mathematics – Chapter 5: Quadratics</div>
+          </div>
+        </div>
+        <div class="schedule-item">
+          <div class="schedule-dot"></div>
+          <div>
+            <div style="font-weight:600; font-size:0.9rem;">Thursday, 4:00 PM</div>
+            <div style="font-size:0.8rem; color:var(--text-mid);">Physics – Motion and Forces</div>
+          </div>
+        </div>
+        <div class="schedule-item">
+          <div class="schedule-dot" style="background:var(--beige-dark);"></div>
+          <div>
+            <div style="font-weight:600; font-size:0.9rem; color:var(--text-mid);">Saturday, 10:00 AM</div>
+            <div style="font-size:0.8rem; color:var(--text-mid);">Revision Session (Upcoming)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fees Card -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <div class="dash-card-title">Monthly Fee</div>
+          <span class="dash-badge">Paid ✓</span>
+        </div>
+        <div style="font-size:2rem; font-family:'Playfair Display',serif; color:var(--green); font-weight:700;">₹1,800</div>
+        <div style="font-size:0.82rem; color:var(--text-mid); margin-top:0.25rem;">Paid for February 2026</div>
+      </div>
+
+      <!-- Progress Notes -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <div class="dash-card-title">Progress Notes</div>
+          <span class="dash-badge">Feb 2026</span>
+        </div>
+        <div style="font-size:0.85rem; color:var(--text-mid); line-height:1.7; margin-bottom:1rem;">
+          Rahul has shown excellent improvement in algebra and quadratic equations. Struggles slightly with word problems — focusing on this next week. Overall attendance: excellent.
+        </div>
+        <div style="font-size:0.8rem; font-weight:600; color:var(--text-dark); margin-bottom:0.4rem;">Session Progress (Feb)</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" style="width: 68%;"></div>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-mid); margin-top:0.4rem;">8 of 12 sessions completed</div>
+      </div>
+
+      <!-- Replace Tutor -->
+      <div class="dash-card">
+        <div class="dash-card-title" style="margin-bottom:0.5rem;">Need a change?</div>
+        <div style="font-size:0.85rem; color:var(--text-mid); margin-bottom:0.5rem;">Not satisfied? We'll find you a replacement within 48 hours.</div>
+        <button class="btn-replace" onclick="showScreen('listing')">Request Tutor Replacement</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCREEN: ONLINE / HOME (About + Contact)
+  ========================================== -->
+  <div id="screen-online" class="screen">
+    <div class="online-content">
+
+      <div class="online-hero">
+        <h2>Learn Anywhere,<br>Anytime Online</h2>
+        <p>Expert tutors available for live online sessions. Pick your subject, choose your time, and start learning today.</p>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎥</div>
+          <h3>Live Video Sessions</h3>
+          <p>Interactive one-on-one classes with screen sharing, whiteboard tools, and real-time doubt resolution.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📚</div>
+          <h3>All Subjects & Boards</h3>
+          <p>From CBSE Maths to ICSE Science — we have expert tutors for every board, class, and subject.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⏰</div>
+          <h3>Flexible Scheduling</h3>
+          <p>Book sessions that fit your lifestyle. Morning, evening, weekends — your schedule, your rules.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Verified Tutors</h3>
+          <p>Every tutor is background-checked, credential-verified, and reviewed by real families before listing.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💰</div>
+          <h3>Transparent Pricing</h3>
+          <p>No hidden fees. Know exactly what you pay before booking. Cancel anytime with no questions asked.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h3>Progress Tracking</h3>
+          <p>Monthly reports, session notes, and performance metrics to keep learning on track.</p>
+        </div>
+      </div>
+
+      <!-- About Section -->
+      <div class="about-section" id="aboutSection">
+        <h2>About Tutrly</h2>
+        <p>
+          Tutrly was built with one simple belief: every child deserves access to a great tutor. We're a hyperlocal platform that connects families with verified, experienced tutors in their neighborhood — or online. Founded in 2026, Tutrly has matched thousands of students with tutors who not only teach well, but genuinely care.
+        </p>
+        <p style="margin-top:1rem;">
+          Whether your child needs help with board exam prep, building foundational skills, or mastering a new language — Tutrly's tutors are ready. Our free demo session means zero risk, all reward.
+        </p>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="contact-section" id="contactSection" style="margin-top:3rem;">
+        <h2 class="contact-title">Get in Touch</h2>
+        <p class="contact-sub">Questions, feedback, or partnership inquiries — we'd love to hear from you.</p>
+
+        <form onsubmit="submitContact(event)">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input class="form-input" type="text" placeholder="e.g. Rahul Verma" required />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input class="form-input" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea class="form-textarea" placeholder="How can we help?" required style="margin-bottom:0;"></textarea>
+          </div>
+          <button type="submit" class="btn-confirm" style="margin-top:1rem;">Send Message</button>
+        </form>
+
+        <div class="success-msg" id="successMsg">
+          ✅ Thank you! We'll get back to you within 24 hours.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       JAVASCRIPT
+  ========================================== -->
+  <script>
+    // ==========================================
+    // SCREEN MANAGEMENT
+    // ==========================================
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // ==========================================
+    // LANDING – FIND TUTORS
+    // ==========================================
+    function findTutors() {
+      const loc = document.getElementById('locationInput').value.trim();
+      if (!loc) {
+        document.getElementById('locationInput').style.borderColor = '#ef4444';
+        document.getElementById('locationInput').placeholder = 'Please enter your area or pin code';
+        setTimeout(() => {
+          document.getElementById('locationInput').style.borderColor = '';
+          document.getElementById('locationInput').placeholder = 'Enter your area or pin code…';
+        }, 2000);
+        return;
+      }
+      document.getElementById('displayLocation').textContent = loc;
+      renderTutorCards();
+      showScreen('listing');
+    }
+
+    // Allow Enter key on location input
+    document.getElementById('locationInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') findTutors();
+    });
+
+    // ==========================================
+    // TUTOR DATA (mock data)
+    // ==========================================
+    const tutors = [
+      { name: 'Ananya Sharma', initial: 'A', qual: 'M.Sc Mathematics, BEd', subjects: ['Maths', 'Physics'], rating: 4.9, dist: '1.2 km', price: '₹1,800', approach: 'I focus on building conceptual clarity before problem-solving. Each session starts with a quick recap, followed by targeted practice and real-world applications that make abstract topics tangible.' },
+      { name: 'Rohan Mehta', initial: 'R', qual: 'B.Tech Computer Science', subjects: ['Computer Science', 'Maths'], rating: 4.7, dist: '2.1 km', price: '₹1,500', approach: 'Programming is best learned by doing. I design project-based lessons so students build real things while learning core concepts.' },
+      { name: 'Preethi Nair', initial: 'P', qual: 'MA English Literature', subjects: ['English', 'Social Science'], rating: 4.8, dist: '0.8 km', price: '₹1,200', approach: 'Language learning is about confidence. I create a safe space for students to express themselves and build writing skills through storytelling.' },
+      { name: 'Suresh Kumar', initial: 'S', qual: 'M.Sc Chemistry, PhD (pursuing)', subjects: ['Chemistry', 'Biology'], rating: 4.6, dist: '3.0 km', price: '₹2,000', approach: 'Science comes alive when connected to everyday examples. I use lab-style demonstrations even during home sessions to make concepts memorable.' },
+      { name: 'Divya Rao', initial: 'D', qual: 'BA Economics, CA Intermediate', subjects: ['Economics', 'Accountancy'], rating: 4.9, dist: '1.5 km', price: '₹1,600', approach: 'I connect economic theory to real-world current events so students see relevance immediately. Exam technique is built in parallel.' },
+      { name: 'Arjun Singh', initial: 'Ar', qual: 'B.Sc Physics, NDA Ex-Faculty', subjects: ['Physics', 'Maths'], rating: 4.8, dist: '2.6 km', price: '₹2,200', approach: 'Discipline and problem-solving go hand in hand. I bring military-precision structure to learning with empathy for each student\'s pace.' },
+    ];
+
+    function renderTutorCards() {
+      const container = document.getElementById('tutorCards');
+      container.innerHTML = '';
+      tutors.forEach((t, i) => {
+        container.innerHTML += `
+          <div class="tutor-card" onclick="viewProfile(${i})">
+            <div class="tutor-card-top">
+              <div class="tutor-avatar">${t.initial}</div>
+              <div class="tutor-info">
+                <div class="tutor-name">${t.name}</div>
+                <div class="tutor-qual">${t.qual}</div>
+                <div class="tutor-subjects">${t.subjects.map(s=>`<span class="subject-tag">${s}</span>`).join('')}</div>
+              </div>
+            </div>
+            <div class="tutor-meta">
+              <div class="meta-item"><span class="rating-stars">⭐</span> ${t.rating}</div>
+              <div class="meta-item">📍 ${t.dist}</div>
+              <div class="meta-item">🏠 Home Visit</div>
+            </div>
+            <div class="tutor-card-bottom">
+              <div>
+                <div class="price-range">${t.price}</div>
+                <div class="price-label">per month</div>
+              </div>
+              <button class="btn-view-profile" onclick="event.stopPropagation(); viewProfile(${i})">View Profile</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    // ==========================================
+    // TUTOR PROFILE
+    // ==========================================
+    function viewProfile(index) {
+      const t = tutors[index];
+      document.getElementById('profileAvatar').textContent = t.initial;
+      document.getElementById('profileName').textContent = t.name;
+      document.getElementById('profileTagline').textContent = t.subjects.join(' & ') + ' · experienced';
+      document.getElementById('profileApproach').textContent = t.approach;
+      showScreen('profile');
+    }
+
+    // ==========================================
+    // TAB SWITCHING (Profile Screen)
+    // ==========================================
+    function switchTab(btn, panelId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(panelId).classList.add('active');
+    }
+
+    // ==========================================
+    // FILTER DRAWER
+    // ==========================================
+    function openFilter() {
+      document.getElementById('filterOverlay').classList.add('open');
+      document.getElementById('filterDrawer').classList.add('open');
+    }
+    function closeFilter() {
+      document.getElementById('filterOverlay').classList.remove('open');
+      document.getElementById('filterDrawer').classList.remove('open');
+    }
+    function toggleFilter(el) {
+      el.classList.toggle('selected');
+    }
+
+    // ==========================================
+    // FILTER CHIPS
+    // ==========================================
+    function toggleChip(el) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // ==========================================
+    // BOOKING SCREEN
+    // ==========================================
+    function selectToggle(el, group) {
+      el.closest('.toggle-row').querySelectorAll('.toggle-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    function selectTime(el) {
+      document.querySelectorAll('.time-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    function confirmBooking() {
+      showScreen('feedback');
+    }
+
+    // ==========================================
+    // STAR RATING (Feedback Screen)
+    // ==========================================
+    function rateStar(n) {
+      const stars = document.querySelectorAll('.star-btn');
+      stars.forEach((s, i) => {
+        s.classList.toggle('lit', i < n);
+      });
+    }
+
+    // ==========================================
+    // CONTACT FORM
+    // ==========================================
+    function submitContact(e) {
+      e.preventDefault();
+      document.getElementById('successMsg').style.display = 'block';
+      e.target.reset();
+      setTimeout(() => {
+        document.getElementById('successMsg').style.display = 'none';
+      }, 5000);
+    }
+
+    // ==========================================
+    // MOBILE MENU
+    // ==========================================
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+    function closeMobileMenu() {
+      document.getElementById('mobileMenu').classList.remove('open');
+    }
+
+    // ==========================================
+    // SCROLL TO SECTIONS (Online screen)
+    // ==========================================
+    function scrollToAbout() {
+      showScreen('online');
+      setTimeout(() => {
+        document.getElementById('aboutSection').scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+    function scrollToContact() {
+      showScreen('online');
+      setTimeout(() => {
+        document.getElementById('contactSection').scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+
+    // Pre-render tutor cards on load for speed
+    renderTutorCards();
+  </script>
+</body>
+</html>
